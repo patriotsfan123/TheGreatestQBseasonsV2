@@ -6,9 +6,10 @@ body {
         sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background: linear-gradient(to bottom right, #1a202c, #1e3a8a, #065f46);
 }
 
-#root {
+#app {
     width: 100%;
     min-height: 100vh;
 }

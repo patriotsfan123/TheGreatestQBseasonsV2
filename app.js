@@ -357,26 +357,38 @@ function render() {
   // Initialize Lucide icons
   lucide.createIcons();
 
-  // Add event listeners
-  document.getElementById('searchInput').addEventListener('input', (e) => {
-    state.searchTerm = e.target.value;
-    render();
-  });
+  // Add event listeners with proper handling
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      state.searchTerm = e.target.value;
+      render();
+    });
+  }
 
-  document.getElementById('playerFilter').addEventListener('change', (e) => {
-    state.filterPlayer = e.target.value;
-    render();
-  });
+  const playerFilter = document.getElementById('playerFilter');
+  if (playerFilter) {
+    playerFilter.addEventListener('change', (e) => {
+      state.filterPlayer = e.target.value;
+      render();
+    });
+  }
 
-  document.getElementById('eraFilter').addEventListener('change', (e) => {
-    state.filterEra = e.target.value;
-    render();
-  });
+  const eraFilter = document.getElementById('eraFilter');
+  if (eraFilter) {
+    eraFilter.addEventListener('change', (e) => {
+      state.filterEra = e.target.value;
+      render();
+    });
+  }
 
-  document.getElementById('toggleFormula').addEventListener('click', () => {
-    state.showFormula = !state.showFormula;
-    render();
-  });
+  const toggleFormula = document.getElementById('toggleFormula');
+  if (toggleFormula) {
+    toggleFormula.addEventListener('click', () => {
+      state.showFormula = !state.showFormula;
+      render();
+    });
+  }
 
   document.querySelectorAll('.season-row').forEach((row, idx) => {
     row.addEventListener('click', () => {
