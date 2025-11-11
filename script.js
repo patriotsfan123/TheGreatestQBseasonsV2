@@ -75,12 +75,14 @@ function NFLQBMVPRankings() {
 
   const uniquePlayers = ['All', ...new Set(allSeasons.map(s => s.player))].sort();
   const eras = ['All', 'Modern (2020s)', '2010s', '2000s', '1990s', '1980s', '1970s'];
-
+  
   const sortedSeasons = [...allSeasons].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    
     const aBonuses = (a.ydsLeader ? 1 : 0) + (a.tdLeader ? 1 : 0) + (a.rushYdsLeader ? 1 : 0) + (a.rushTdLeader ? 1 : 0);
     const bBonuses = (b.ydsLeader ? 1 : 0) + (b.tdLeader ? 1 : 0) + (b.rushYdsLeader ? 1 : 0) + (b.rushTdLeader ? 1 : 0);
     if (bBonuses !== aBonuses) return bBonuses - aBonuses;
+    
     return a.player.localeCompare(b.player);
   }).map((season, index) => ({
     ...season,
@@ -117,237 +119,14 @@ function NFLQBMVPRankings() {
     return 'bg-gray-800';
   };
 
-  return React.createElement('div', { className: "min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-green-900 p-4 md:p-8" },
-    React.createElement('div', { className: "max-w-7xl mx-auto" },
-      React.createElement('div', { className: "text-center mb-8" },
-        React.createElement('div', { className: "flex justify-center items-center gap-3 mb-4" },
-          React.createElement(Trophy, { className: "w-10 h-10 md:w-14 md:h-14 text-yellow-400" }),
-          React.createElement('h1', { className: "text-3xl md:text-5xl font-bold text-white" }, 'Greatest QB Seasons'),
-          React.createElement(Trophy, { className: "w-10 h-10 md:w-14 md:h-14 text-yellow-400" })
-        ),
-        React.createElement('p', { className: "text-gray-400 text-sm mt-2" }, 'Based on Index Stats Formula')
-      ),
-      
-      React.createElement('div', { className: "bg-gray-800 bg-opacity-80 backdrop-blur rounded-lg p-4 md:p-6 mb-6 border border-blue-500" },
-        React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-3 gap-4" },
-          React.createElement('div', null,
-            React.createElement('label', { className: "text-gray-300 text-sm font-semibold mb-2 block" }, 'Search'),
-            React.createElement('div', { className: "relative" },
-              React.createElement(Search, { className: "absolute left-3 top-3 w-5 h-5 text-gray-400" }),
-              React.createElement('input', {
-                type: "text",
-                placeholder: "Player, team, or year...",
-                value: searchTerm,
-                onChange: (e) => setSearchTerm(e.target.value),
-                className: "w-full pl-10 pr-4 py-2 bg-gray-900 text-white rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none"
-              })
-            )
-          ),
-          React.createElement('div', null,
-            React.createElement('label', { className: "text-gray-300 text-sm font-semibold mb-2 block" }, 'Filter by Player'),
-            React.createElement('div', { className: "relative" },
-              React.createElement(Filter, { className: "absolute left-3 top-3 w-5 h-5 text-gray-400" }),
-              React.createElement('select', {
-                value: filterPlayer,
-                onChange: (e) => setFilterPlayer(e.target.value),
-                className: "w-full pl-10 pr-4 py-2 bg-gray-900 text-white rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none appearance-none"
-              },
-                uniquePlayers.map(player => 
-                  React.createElement('option', { key: player, value: player }, player)
-                )
-              )
-            )
-          ),
-          React.createElement('div', null,
-            React.createElement('label', { className: "text-gray-300 text-sm font-semibold mb-2 block" }, 'Filter by Era'),
-            React.createElement('div', { className: "relative" },
-              React.createElement(TrendingUp, { className: "absolute left-3 top-3 w-5 h-5 text-gray-400" }),
-              React.createElement('select', {
-                value: filterEra,
-                onChange: (e) => setFilterEra(e.target.value),
-                className: "w-full pl-10 pr-4 py-2 bg-gray-900 text-white rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none appearance-none"
-              },
-                eras.map(era => 
-                  React.createElement('option', { key: era, value: era }, era)
-                )
-              )
-            )
-          )
-        ),
-        
-        React.createElement('button', {
-          onClick: () => setShowFormula(!showFormula),
-          className: "mt-4 text-blue-400 hover:text-blue-300 text-sm underline"
-        }, showFormula ? 'Hide' : 'Show', ' Formula Details'),
-        
-        showFormula && React.createElement('div', { className: "mt-4 bg-gray-900 bg-opacity-60 rounded-lg p-4 text-gray-300 text-sm" },
-          React.createElement('p', { className: "font-bold text-yellow-400 mb-2" }, 'Scoring Formula:'),
-          React.createElement('p', { className: "mb-2" }, 'Score = (ANY/A+ ÷ 2) + (Cmp%+ ÷ 2) + (TD%+ ÷ 2) + (INT%+ ÷ 2) + (Rate+ ÷ 2) + Bonuses'),
-          React.createElement('p', { className: "mb-1" }, React.createElement('strong', null, 'Bonuses:')),
-          React.createElement('ul', { className: "ml-4 space-y-1" },
-            React.createElement('li', null, '• League Leader Passing Yards: +10 pts'),
-            React.createElement('li', null, '• League Leader Passing TDs: +10 pts'),
-            React.createElement('li', null, '• QB Leader Rushing Yards: +5 pts'),
-            React.createElement('li', null, '• QB Leader Rushing TDs: +2.5 pts')
-          )
-        )
-      ),
-      
-      React.createElement('div', { className: "bg-gray-800 bg-opacity-60 backdrop-blur rounded-lg overflow-hidden border border-blue-500" },
-        React.createElement('div', { className: "overflow-x-auto" },
-          React.createElement('table', { className: "w-full" },
-            React.createElement('thead', { className: "bg-gray-900 bg-opacity-80" },
-              React.createElement('tr', null,
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Rank'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Score'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Player'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Season'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Team'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'MVP'),
-                React.createElement('th', { className: "px-3 py-4 text-left text-yellow-400 font-bold text-xs md:text-sm" }, 'Bonuses')
-              )
-            ),
-            React.createElement('tbody', null,
-              filteredSeasons.map((season, idx) =>
-                React.createElement('tr', {
-                  key: idx,
-                  onClick: () => setSelectedSeason(season),
-                  className: `${getRowColor(season.mvpFinish)} border-b border-gray-700 hover:brightness-110 transition-all cursor-pointer`
-                },
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('div', { className: "flex items-center gap-2" },
-                      season.rank <= 3 ? React.createElement(Medal, { className: `w-4 h-4 md:w-5 md:h-5 ${getMedalColor(season.rank)}` }) :
-                      season.rank <= 10 ? React.createElement(Award, { className: "w-4 h-4 md:w-5 md:h-5 text-blue-400" }) : null,
-                      React.createElement('span', { className: "text-white font-bold text-sm md:text-base" }, '#', season.rank)
-                    )
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('span', { className: "text-white font-bold text-base md:text-lg" }, season.score.toFixed(1))
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('span', { className: "text-white font-semibold text-xs md:text-sm" }, season.player)
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('span', { className: "text-gray-200 text-xs md:text-sm" }, season.season)
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('span', { className: "text-gray-200 text-xs md:text-sm" }, season.team)
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('span', { 
-                      className: `text-xs md:text-sm font-semibold ${
-                        season.mvpFinish === '1st' ? 'text-yellow-400' :
-                        season.mvpFinish === '2nd' ? 'text-gray-300' :
-                        'text-orange-400'
-                      }`
-                    }, season.mvpFinish)
-                  ),
-                  React.createElement('td', { className: "px-3 py-3" },
-                    React.createElement('div', { className: "flex gap-1 flex-wrap" },
-                      season.ydsLeader && React.createElement('span', { className: "bg-blue-600 text-white text-xs font-bold px-1.5 py-0.5 rounded" }, 'YDS'),
-                      season.tdLeader && React.createElement('span', { className: "bg-green-600 text-white text-xs font-bold px-1.5 py-0.5 rounded" }, 'TD'),
-                      season.rushYdsLeader && React.createElement('span', { className: "bg-purple-600 text-white text-xs font-bold px-1.5 py-0.5 rounded" }, 'R-YDS'),
-                      season.rushTdLeader && React.createElement('span', { className: "bg-purple-500 text-white text-xs font-bold px-1.5 py-0.5 rounded" }, 'R-TD')
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      ),
-      
-      selectedSeason && React.createElement('div', { 
-        className: "fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50",
-        onClick: () => setSelectedSeason(null)
-      },
-        React.createElement('div', { 
-          className: "bg-gray-800 rounded-lg p-6 max-w-2xl w-full border-2 border-blue-500 max-h-screen overflow-y-auto",
-          onClick: (e) => e.stopPropagation()
-        },
-          React.createElement('div', { className: "flex justify-between items-start mb-4" },
-            React.createElement('div', null,
-              React.createElement('h2', { className: "text-2xl font-bold text-white" }, selectedSeason.player, ' - ', selectedSeason.season),
-              React.createElement('p', { className: "text-gray-400" }, selectedSeason.team, ' | MVP: ', selectedSeason.mvpFinish)
-            ),
-            React.createElement('button', { 
-              onClick: () => setSelectedSeason(null),
-              className: "text-gray-400 hover:text-white"
-            }, React.createElement(X, { className: "w-6 h-6" }))
-          ),
-          
-          React.createElement('div', { className: "bg-gray-900 rounded-lg p-4" },
-            React.createElement('div', { className: "text-center mb-4" },
-              React.createElement('p', { className: "text-gray-400 text-sm" }, 'Total Score'),
-              React.createElement('p', { className: "text-5xl font-bold text-yellow-400" }, selectedSeason.score.toFixed(1))
-            ),
-            
-            React.createElement('div', { className: "grid grid-cols-2 gap-4" },
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'ANY/A+'),
-                React.createElement('p', { className: "text-2xl font-bold text-white" }, selectedSeason.anyaPlus),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', (selectedSeason.anyaPlus / 2).toFixed(1), ' pts')
-              ),
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'Cmp%+'),
-                React.createElement('p', { className: "text-2xl font-bold text-white" }, selectedSeason.cmpPlus),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', (selectedSeason.cmpPlus / 2).toFixed(1), ' pts')
-              ),
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'TD%+'),
-                React.createElement('p', { className: "text-2xl font-bold text-white" }, selectedSeason.tdPlus),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', (selectedSeason.tdPlus / 2).toFixed(1), ' pts')
-              ),
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'INT%+'),
-                React.createElement('p', { className: "text-2xl font-bold text-white" }, selectedSeason.intPlus),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', (selectedSeason.intPlus / 2).toFixed(1), ' pts')
-              ),
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'Rate+'),
-                React.createElement('p', { className: "text-2xl font-bold text-white" }, selectedSeason.ratePlus),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', (selectedSeason.ratePlus / 2).toFixed(1), ' pts')
-              ),
-              React.createElement('div', { className: "bg-gray-800 rounded p-3" },
-                React.createElement('p', { className: "text-gray-400 text-xs mb-1" }, 'Bonuses'),
-                React.createElement('div', { className: "flex gap-1 mb-2 flex-wrap" },
-                  selectedSeason.ydsLeader && React.createElement('span', { className: "bg-blue-600 text-white text-xs px-2 py-1 rounded" }, 'YDS'),
-                  selectedSeason.tdLeader && React.createElement('span', { className: "bg-green-600 text-white text-xs px-2 py-1 rounded" }, 'TD'),
-                  selectedSeason.rushYdsLeader && React.createElement('span', { className: "bg-purple-600 text-white text-xs px-2 py-1 rounded" }, 'R-YDS'),
-                  selectedSeason.rushTdLeader && React.createElement('span', { className: "bg-purple-500 text-white text-xs px-2 py-1 rounded" }, 'R-TD')
-                ),
-                React.createElement('p', { className: "text-green-400 text-sm" }, '+', ((selectedSeason.ydsLeader ? 10 : 0) + (selectedSeason.tdLeader ? 10 : 0) + (selectedSeason.rushYdsLeader ? 5 : 0) + (selectedSeason.rushTdLeader ? 2.5 : 0)).toFixed(1), ' pts')
-              )
-            )
-          ),
-          
-          React.createElement('button', { 
-            onClick: () => setSelectedSeason(null),
-            className: "w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-          }, 'Close')
-        )
-      ),
-      
-      React.createElement('div', { className: "mt-6 bg-blue-900 bg-opacity-40 backdrop-blur rounded-lg p-4 border border-blue-600" },
-        React.createElement('h3', { className: "text-lg font-bold text-blue-300 mb-3" }, '🏈 Top 10 All-Time QB Seasons'),
-        React.createElement('div', { className: "text-gray-300 text-sm space-y-1" },
-          React.createElement('p', null, React.createElement('strong', { className: "text-yellow-400" }, '1. Peyton Manning 2004:'), ' 369.5'),
-          React.createElement('p', null, React.createElement('strong', { className: "text-gray-300" }, '2. Tom Brady 2007:'), ' 369.0'),
-          React.createElement('p', null, React.createElement('strong', { className: "text-orange-400" }, '3. Dan Marino 1984:'), ' 360.5'),
-          React.createElement('p', null, React.createElement('strong', null, '4. Steve Young 1994:'), ' 354.0'),
-          React.createElement('p', null, React.createElement('strong', null, '5. Peyton Manning 2013:'), ' 353.0'),
-          React.createElement('p', null, React.createElement('strong', null, '6. Aaron Rodgers 2011:'), ' 351.5'),
-          React.createElement('p', null, React.createElement('strong', null, '7. Aaron Rodgers 2020:'), ' 347.0'),
-          React.createElement('p', null, React.createElement('strong', null, '8. Steve Young 1992:'), ' 343.0'),
-          React.createElement('p', null, React.createElement('strong', null, '9. Lamar Jackson 2024:'), ' 342.5'),
-          React.createElement('p', null, React.createElement('strong', null, '10. Drew Brees 2011:'), ' 342.0')
-        )
-      )
-    )
-  );
-}
-
-ReactDOM.render(
-  React.createElement(NFLQBMVPRankings),
-  document.getElementById('root')
-);
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-green-900 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-8">
+          <div className="flex justify-center items-center gap-3 mb-4">
+            <i data-lucide="trophy" className="w-10 h-10 md:w-14 md:h-14 text-yellow-400"></i>
+            <h1 className="text-3xl md:text-5xl font-bold text-white">Greatest QB Seasons</h1>
+            <i data-lucide="trophy" className="w-10 h-10 md:w-14 md:h-14 text-yellow-400"></i>
+          </div>
+          <p className="text-gray-400 text-sm mt-2">Based on Index Stats Formula</p>
+        </div>
